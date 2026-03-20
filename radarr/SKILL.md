@@ -1,50 +1,85 @@
 ---
 name: radarr
-description: Manage Radarr (movie manager) via its REST API. Use when: listing/adding/searching/updating movies, checking download queue, triggering movie searches, or monitoring Radarr health. Triggers on mentions of Radarr, movies, film management, or media library movie content.
+description: Manage Radarr movie library via its REST API v3/v4. Full CRUD on movies and movie files. Trigger searches, check queue, calendar, wanted movies, history. Manage quality profiles, custom formats, indexers, download clients, root folders, collections. Use when working with movies, Radarr, film management, or media library movie content.
 ---
 
 # Radarr Skill
 
-Manage movies through the Radarr v3/v4 API.
+Complete Radarr v3/v4 API integration.
 
 ## Configuration
-
-Before first use, set env vars:
 
 ```bash
 export RADARR_URL="http://your-nas:7878"
 export RADARR_API_KEY="your-api-key"
 ```
 
-## Quick Reference
+## Scripts
 
-Run via `bash scripts/radarr.sh <command> [args]`:
+All via `bash scripts/radarr.sh <command>`.
 
-| Command | Description |
-|---------|-------------|
-| `movie list` | List all monitored movies |
-| `movie lookup "<name>"` | Search for a movie |
-| `movie add <tmdbId> <rootPath>` | Add a movie (monitored) |
-| `movie search <movieId>` | Trigger manual search |
-| `movie get <movieId>` | Get movie details |
-| `wanted` | List missing movies |
-| `queue` | Check active download queue |
-| `health` | System health check |
-| `calendar` | Upcoming releases (next 30 days) |
+### Movies
+- `movie list` — all movies
+- `movie lookup "<name>"` — search TMDB
+- `movie get <id>` — details + file info
+- `movie add <tmdbId> <rootPath> [qualityProfileId]` — add (auto-search)
+- `movie update <id> <json>` — update fields
+- `movie delete <id> [deleteFiles]` — remove movie
+- `movie search <id>` — search for movie
+- `movie search-multiple <id,id,...>` — search multiple
 
-## Workflows
+### Movie Files
+- `moviefile list <movieId>` — files for a movie
+- `moviefile get <id>` — file details with mediainfo
+- `moviefile delete <id>` — delete file
+- `moviefile update <id> <json>` — update file quality
 
-### Add a movie
-1. `bash scripts/radarr.sh movie lookup "Inception"`
-2. Note `tmdbId`
-3. `bash scripts/radarr.sh movie add 27205 "/volume1/media/movies"`
-4. Radarr auto-searches
+### Search
+- `search movie <id>` — search single movie
+- `search movies <id,id,...>` — search multiple
+- `search wanted` — search all wanted movies
 
-### Monitor quality
-1. `bash scripts/radarr.sh movie list` → check all movies
-2. Look for unmonitored or missing files
+### Queue
+- `queue` — list queue
+- `queue get <id>` — item details
+- `queue delete <id> [removeFromClient]` — remove
+- `queue grab <id>` — manually grab
 
-## Safety Rules
-- List/search/queue/health → safe, do freely
-- Add movie → **ask user first**
-- Delete → **never without explicit approval**
+### Calendar & Wanted
+- `calendar [days=30]` — upcoming releases
+- `wanted missing [page] [size]` — missing files
+- `wanted cutoff [page] [size]` — below cutoff
+
+### History
+- `history [page] [size]` — download history
+- `history since <date>` — since date
+- `history movie <id>` — for a movie
+
+### Collections
+- `collection list` — movie collections
+- `collection get <id>` — collection details
+
+### System
+- `status` — version/build
+- `health` — health checks
+- `logs [page] [size]` — logs
+
+### Config
+- `rootfolder`, `qualityprofile`, `qualitydefinition`, `customformat`
+- `indexer`, `downloadclient`, `notification`, `importlist`, `tag`
+
+### Commands
+- `command refresh <id>`, `command rescan <id>`
+- `command rss`, `command rename <id>`, `command backup [type]`
+- `command import <path>`
+
+### Parse
+- `parse "<title>"` — parse release title
+
+## API Reference
+See `references/api.md` for complete documentation.
+
+## Safety
+- Read → safe
+- Add/modify → ask first
+- Delete → never without approval

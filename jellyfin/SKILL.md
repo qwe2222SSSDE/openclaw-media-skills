@@ -1,54 +1,93 @@
 ---
 name: jellyfin
-description: Manage Jellyfin (media server) via its REST API. Use when: browsing media libraries, checking playback status, managing users, triggering library scans, checking server health, or querying media metadata. Triggers on mentions of Jellyfin, media server, library scan, playback, or media browsing.
+description: Manage Jellyfin media server via its REST API. Browse libraries, search items, get metadata, manage playback sessions, users, system health, scheduled tasks, plugins, and API keys. Trigger library scans and refreshes. Use when working with Jellyfin, media server, library browsing, playback status, or media management.
 ---
 
 # Jellyfin Skill
 
-Manage the Jellyfin media server through its REST API.
+Complete Jellyfin v10.8+ API integration.
 
 ## Configuration
-
-Before first use, set env vars:
 
 ```bash
 export JELLYFIN_URL="http://your-nas:8096"
 export JELLYFIN_API_KEY="your-api-key"
 ```
 
-## Quick Reference
+## Scripts
 
-Run via `bash scripts/jellyfin.sh <command> [args]`:
+All via `bash scripts/jellyfin.sh <command>`.
 
-| Command | Description |
-|---------|-------------|
-| `library list` | List all libraries |
-| `library scan [libraryId]` | Trigger library scan (all or specific) |
-| `items list [libraryId]` | Browse items in a library |
-| `items search "<query>"` | Search across all media |
-| `items detail <itemId>` | Get item metadata |
-| `active` | Show active sessions/playback |
-| `users` | List users |
-| `health` | Server system info and health |
-| `collections` | List collections |
+### Items
+- `item list <parentId> [limit] [sortBy]` — browse items
+- `item search "<query>" [limit]` — full-text search
+- `item get <id>` — full metadata
+- `item update <id> <json>` — update metadata
+- `item delete <id>` — delete item
 
-## Workflows
+### Libraries
+- `library list` — virtual folders/libraries
+- `library add <json>` — add library
+- `library delete <name>` — remove library
+- `library scan [libraryId]` — refresh library
+- `library physical-paths` — list physical paths
+- `library recently-added [limit]` — recent additions
 
-### Trigger library scan after adding content
-1. Content downloaded by Sonarr/Radarr
-2. `bash scripts/jellyfin.sh library scan` → refresh all libraries
-3. `bash scripts/jellyfin.sh library list` → confirm new content visible
+### Playback & Sessions
+- `session list [activeSeconds]` — sessions
+- `session get <id>` — session details
+- `session command <id> <command>` — send command
+- `playback start <sessionId> <itemId>` — start playback
+- `playback stop <sessionId>` — stop playback
+- `playback ping <sessionId>` — keep-alive
 
-### Check who's watching
-1. `bash scripts/jellyfin.sh active` → see active sessions
-2. Useful for knowing if transcode is happening
+### Users
+- `user list` — all users
+- `user get <id>` — user details
+- `user add <name>` — create user
+- `user update <id> <json>` — update user
+- `user delete <id>` — delete user
+- `user views <id>` — user library views
+- `user items <id>` — user accessible items
 
-### Browse your media
-1. `bash scripts/jellyfin.sh library list` → get library IDs
-2. `bash scripts/jellyfin.sh items list <id>` → browse contents
+### Images
+- `image get <itemId> [type]` — get item image
+- `image list <itemId>` — list item images
 
-## Safety Rules
-- All read operations → safe, do freely
+### System
+- `status` — server info
+- `status-public` — public info (no auth)
+- `ping` — health check
+- `logs [page] [size]` — log files
+- `activity [page] [size]` — activity log
+
+### Scheduled Tasks
+- `task list` — all tasks
+- `task get <id>` — task details
+- `task run <id>` — run task
+- `task update-triggers <id> <json>` — update schedule
+
+### Plugins
+- `plugin list` — installed plugins
+- `plugin get <id>` — plugin details
+- `plugin delete <id>` — uninstall
+
+### API Keys
+- `apikey list` — list keys
+- `apikey add <name>` — create key
+- `apikey delete <key>` — delete key
+
+### Configuration
+- `config get` — server config
+- `config update <json>` — update config
+- `config metadata-savers` — available metadata savers
+
+## API Reference
+See `references/api.md` for complete documentation.
+
+## Safety
+- Read/browsing → safe
 - Library scan → safe (non-destructive)
-- **Never delete** media without explicit user approval
-- **Never modify** user accounts without asking
+- Delete items → never without approval
+- User management → ask first
+- Config changes → ask first

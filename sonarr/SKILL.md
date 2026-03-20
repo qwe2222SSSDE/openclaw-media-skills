@@ -1,55 +1,97 @@
 ---
 name: sonarr
-description: Manage Sonarr (TV series manager) via its REST API. Use when: listing/adding/searching/updating TV series, checking download queue, triggering series searches, or monitoring Sonarr health. Triggers on mentions of Sonarr, TV shows, series management, or media library TV content.
+description: Manage Sonarr TV series library via its REST API v3/v4. Full CRUD on series, episodes, episode files. Trigger searches, check queue, calendar, wanted episodes, history. Manage quality profiles, indexers, download clients, root folders. Use when working with TV shows, Sonarr, series management, or media library TV content.
 ---
 
 # Sonarr Skill
 
-Manage TV series through the Sonarr v3/v4 API.
+Complete Sonarr v3/v4 API integration.
 
 ## Configuration
-
-Before first use, set env vars:
 
 ```bash
 export SONARR_URL="http://your-nas:8989"
 export SONARR_API_KEY="your-api-key"
 ```
 
-## Quick Reference
+## Scripts
 
-Run via `bash scripts/sonarr.sh <command> [args]`:
+All via `bash scripts/sonarr.sh <command>`.
 
-| Command | Description |
-|---------|-------------|
-| `series list` | List all monitored series |
-| `series lookup "<name>"` | Search Sonarr/TVDB for a series |
-| `series add <tvdbId> <rootPath>` | Add a series (monitored) |
-| `series search <seriesId>` | Trigger manual search for all missing |
-| `series get <seriesId>` | Get series details |
-| `episodes <seriesId>` | List episodes for a series |
-| `wanted` | List missing/wanted episodes |
-| `queue` | Check active download queue |
-| `health` | Run system health check |
-| `calendar` | Show upcoming episodes (next 30 days) |
+### Series
+- `series list` — all series
+- `series lookup "<name>"` — search TVDB
+- `series get <id>` — details + seasons + stats
+- `series add <tvdbId> <rootPath> [qualityProfileId]` — add (auto-search)
+- `series update <id> <json>` — update fields
+- `series delete <id> [deleteFiles]` — remove series
+- `series search <id>` — search all missing episodes
 
-## Workflows
+### Episodes
+- `episodes list <seriesId>` — all episodes for a series
+- `episodes get <id>` — episode details
+- `episodes update <id> <monitored:true|false>` — toggle monitoring
+- `episodes bulk <json>` — bulk update episodes
+- `episodefiles list <seriesId>` — files for a series
+- `episodefiles get <id>` — file details
+- `episodefiles delete <id>` — delete a file
 
-### Add a TV show
-1. Lookup: `bash scripts/sonarr.sh series lookup "Breaking Bad"`
-2. Note the `tvdbId` from results
-3. Add: `bash scripts/sonarr.sh series add 81189 "/volume1/media/tv"`
-4. Sonarr auto-monitors and searches
+### Search
+- `search series <seriesId>` — search all missing for a series
+- `search episode <episodeId>` — search single episode
+- `search season <seriesId> <seasonNumber>` — search a season
+- `search wanted` — trigger search for all wanted
 
-### Find missing episodes
-1. `bash scripts/sonarr.sh wanted` → see what's missing
-2. `bash scripts/sonarr.sh series search <id>` → trigger search
+### Queue
+- `queue` — list download queue
+- `queue get <id>` — queue item details
+- `queue delete <id> [removeFromClient]` — remove from queue
+- `queue grab <id>` — manually grab
 
-### Check download status
-1. `bash scripts/sonarr.sh queue` → active downloads
-2. Review warnings/errors if any
+### Calendar & Wanted
+- `calendar [days=30]` — upcoming episodes
+- `wanted missing [page] [pageSize]` — missing episodes
+- `wanted cutoff [page] [pageSize]` — below cutoff quality
 
-## Safety Rules
-- List/search/queue/health → safe, do freely
-- Add series → **ask user first**
-- Delete → **never without explicit approval**
+### History
+- `history [page] [pageSize]` — download history
+- `history since <date>` — history since date
+- `history series <seriesId>` — history for a series
+
+### System
+- `status` — version, build, runtime
+- `health` — health checks
+- `logs [page] [pageSize]` — system logs
+
+### Config
+- `rootfolder list` — configured root folders
+- `qualityprofile list` — quality profiles
+- `qualitydefinition list` — quality definitions
+- `languageprofile list` — language profiles (v3)
+- `customformat list` — custom formats
+- `indexer list` — configured indexers
+- `downloadclient list` — download clients
+- `notification list` — notification agents
+- `importlist list` — import lists
+- `tag list` — tags
+
+### Commands
+- `command refresh <seriesId>` — refresh series metadata
+- `command rescan <seriesId>` — rescan disk
+- `command rss` — trigger RSS sync
+- `command rename <seriesId> [fileIds]` — rename files
+- `command backup [scheduled|manual]` — create backup
+- `command import <path>` — import from folder
+
+### Parse
+- `parse "<title>"` — parse release title to components
+
+## API Reference
+
+See `references/api.md` for complete endpoint documentation.
+
+## Safety
+- Read operations → safe
+- Add/modify → ask user first
+- Delete files → never without explicit approval
+- Delete series → ask (default: keep files)
